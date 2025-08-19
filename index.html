@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bli kjent med hinduismen – Minispill</title>
+  <style>
+    :root{
+      --bg:#0f172a;        /* mørk blågrå */
+      --card:#111827;      /* mørk kort */
+      --text:#f8fafc;      /* nesten hvit */
+      --muted:#cbd5e1;     /* lys grå */
+      --brand:#22c55e;     /* grønn */
+      --brand-2:#38bdf8;   /* blå */
+      --warn:#f59e0b;      /* gul */
+      --bad:#ef4444;       /* rød */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial,sans-serif;
+      background: radial-gradient(1200px 800px at 10% 0%, #1f2937 0%, var(--bg) 40%, #0b1225 100%);
+      color:var(--text); line-height:1.5;
+    }
+    main{max-width:980px;margin:0 auto;padding:20px}
+    .app{background:rgba(17,24,39,.7); backdrop-filter: blur(8px); border:1px solid #1f2937; border-radius:18px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    h1{font-size:clamp(24px,3.5vw,38px); margin:0 0 10px}
+    h2{font-size:clamp(18px,2.6vw,26px); margin:8px 0 12px}
+    p{margin:8px 0}
+    .muted{color:var(--muted)}
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .btn{appearance:none;border:0;border-radius:12px;padding:12px 16px; cursor:pointer; font-weight:700; background:#1f2937; color:var(--text); box-shadow:0 2px 0 #0b1225; transition: transform .05s ease, background .2s ease}
+    .btn:hover{background:#243043}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(180deg,#22c55e,#16a34a); box-shadow:0 2px 0 #0f6a34}
+    .btn.blue{background:linear-gradient(180deg,#38bdf8,#0ea5e9); box-shadow:0 2px 0 #0b72a6}
+    .btn.warn{background:linear-gradient(180deg,#fbbf24,#f59e0b); box-shadow:0 2px 0 #a16207}
+    .btn.ghost{background:transparent; border:1px solid #334155}
+    .chip{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid #334155; border-radius:999px; font-size:14px}
+
+    .screen{display:none}
+    .screen.active{display:block}
+
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .links{display:flex;gap:8px;flex-wrap:wrap}
+
+    .card{background:linear-gradient(180deg,#0b1225,#0b1225 75%, #0f172a); border:1px solid #1f2937; border-radius:16px; padding:16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04)}
+
+    .progress{height:10px;border-radius:999px;background:#1f2937; overflow:hidden}
+    .progress > div{height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e); width:0%}
+
+    /* Aktivitet 2 – match */
+    .grid{display:grid; gap:12px}
+    .grid-2{grid-template-columns:1fr 1fr}
+    .tile{border:1px solid #334155; border-radius:12px; padding:12px; background:#0b1225; cursor:pointer}
+    .tile[aria-disabled="true"]{opacity:.5; cursor:default}
+    .tile.selected{outline:2px solid var(--brand-2)}
+    .tile.good{outline:2px solid var(--brand)}
+    .tile.bad{outline:2px solid var(--bad)}
+
+    .qbox{border:1px solid #334155; border-radius:14px; padding:16px; background:#0b1225}
+    .answers{display:grid; gap:10px; margin-top:12px}
+    .answers .opt{background:#172033; border:1px solid #263248; border-radius:12px; padding:12px; cursor:pointer}
+    .answers .opt.correct{border-color:#22c55e}
+    .answers .opt.wrong{border-color:#ef4444}
+
+    .pill{display:inline-block; font-size:12px; padding:4px 8px; border-radius:999px; background:#1f2937; border:1px solid #334155; color:var(--muted)}
+
+    .overlay{position:fixed; inset:0; display:none; place-items:center; background:rgba(2,6,23,.7)}
+    .overlay .modal{max-width:760px; background:#0b1225; border:1px solid #1f2937; border-radius:18px; padding:18px; max-height:85vh; overflow:auto}
+    .overlay.show{display:grid}
+
+    .small{font-size:14px}
+
+    /* Lesestøtte */
+    .easy *{letter-spacing:.2px}
+    .easy p, .easy li{line-height:1.8}
+    .easy .answers .opt{font-size:18px}
+
+    .footer{margin-top:16px; color:#93c5fd; font-size:13px}
+
+    @media (max-width:720px){
+      .grid-2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="app">
+      <div class="topbar">
+        <div class="row">
+          <span class="chip" id="modeChip">Modus: Standard</span>
+          <span class="chip">Tema: Hinduismen</span>
+        </div>
+        <div class="links">
+          <button class="btn ghost" id="btnGlossary" aria-haspopup="dialog">Ordlista</button>
+          <button class="btn ghost" id="btnKey" aria-haspopup="dialog">Fasit (lærer)</button>
+          <button class="btn ghost" id="btnEasy">Lesestøtte</button>
+        </div>
+      </div>
+
+      <div class="progress" aria-label="Fremdrift"><div id="bar"></div></div>
+
+      <!-- HJEM -->
+      <section class="screen active" id="home">
+        <h1>✨ Bli kjent med hinduismen</h1>
+        <p class="muted">Korte oppgaver. Enkelt språk. Du får tilbakemelding underveis.</p>
+        <div class="card">
+          <h2>Hva gjør vi?</h2>
+          <ul>
+            <li>Riktig/galt – raske påstander</li>
+            <li>Match begrep – koble ord og forklaring</li>
+            <li>Mini-quiz – 4 svaralternativer</li>
+          </ul>
+          <div class="row" style="margin-top:10px">
+            <button class="btn primary" id="startBtn">Start spill</button>
+            <button class="btn blue" id="toggleModeBtn" title="Bytt mellom Lett og Standard">Bytt til <span id="modeNext">Lett</span> modus</button>
+          </div>
+          <p class="small muted">Tips til lærer: «Lett»-modus viser færre oppgaver (3 + 3 + 3). Standard viser alle.</p>
+        </div>
+        <p class="footer">Laget for 9. trinn • Fungerer offline i nettleser • © Deg 😊</p>
+      </section>
+
+      <!-- AKTIVITET 1: Riktig eller galt -->
+      <section class="screen" id="a1">
+        <h2>1) Riktig eller galt</h2>
+        <div id="a1Box" class="qbox"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="a1Prev">Forrige</button>
+          <button class="btn blue" id="a1Next">Neste</button>
+        </div>
+      </section>
+
+      <!-- AKTIVITET 2: Match begrep -->
+      <section class="screen" id="a2">
+        <h2>2) Match begrep</h2>
+        <p class="muted small">Klikk først et <strong>ord</strong> (venstre), deretter riktig <strong>forklaring</strong> (høyre).</p>
+        <div class="grid grid-2" id="matchGrid" aria-live="polite"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="a2Prev">Tilbake</button>
+          <button class="btn blue" id="a2Next" disabled>Neste</button>
+        </div>
+      </section>
+
+      <!-- AKTIVITET 3: Quiz -->
+      <section class="screen" id="a3">
+        <h2>3) Mini-quiz</h2>
+        <div id="a3Box" class="qbox"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="a3Prev">Tilbake</button>
+          <button class="btn primary" id="a3Next" disabled>Neste</button>
+        </div>
+      </section>
+
+      <!-- RESULTAT -->
+      <section class="screen" id="result">
+        <h2>Resultat 🎉</h2>
+        <div class="card" id="resultBox"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="restartBtn">Spill igjen</button>
+        </div>
+      </section>
+
+      <!-- ORDLISTE (overlay) -->
+      <div class="overlay" id="glossary">
+        <div class="modal">
+          <div class="topbar">
+            <h2>Ordlista</h2>
+            <button class="btn ghost" data-close="glossary">Lukk</button>
+          </div>
+          <ul>
+            <li><strong>Karma:</strong> Det du gjør, får følger (gode handlinger kan gi gode følger).</li>
+            <li><strong>Samsara:</strong> Gjenfødsel. En sirkel av liv – død – nytt liv.</li>
+            <li><strong>Moksha:</strong> Målet. Å slippe fri fra samsara (gjenfødsel).</li>
+            <li><strong>Diwali:</strong> Lysfest. Feirer at lyset vinner over mørket.</li>
+            <li><strong>Holi:</strong> Fargefest. Markerar vår og fellesskap med farger.</li>
+            <li><strong>Ganges:</strong> Hellig elv for mange hinduer.</li>
+            <li><strong>Puja:</strong> Bønn/rituale i hjem eller tempel.</li>
+            <li><strong>Tempel:</strong> Hellig bygg der hinduer ber og ofrer.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- FASIT (overlay) -->
+      <div class="overlay" id="key">
+        <div class="modal">
+          <div class="topbar">
+            <h2>Fasit (for lærer)</h2>
+            <button class="btn ghost" data-close="key">Lukk</button>
+          </div>
+          <div id="keyContent" class="small"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+  /**
+   * Data (enkelt å endre)
+   */
+  const DATA = {
+    statements: [
+      { t: "Hinduismen har én grunnlegger.", correct: false, explain: "Nei. Hinduismen har vokst fram over lang tid." },
+      { t: "De fleste hinduer bor i India.", correct: true,  explain: "Riktig. India har flest hinduer." },
+      { t: "Karma handler om at handlinger får følger.", correct: true, explain: "Ja. Det du gjør, kan få gode eller dårlige følger." },
+      { t: "Samsara betyr gjenfødsel.", correct: true, explain: "Riktig. En sirkel av liv, død og nytt liv." },
+      { t: "Målet i hinduismen kalles moksha.", correct: true, explain: "Ja. Moksha = fri fra gjenfødsel." },
+      { t: "Diwali er en lysfest.", correct: true, explain: "Riktig. Feirer at lyset vinner over mørket." }
+    ],
+    pairs: [
+      { term: "Karma", def: "Det du gjør får følger (handling → følge)" },
+      { term: "Samsara", def: "Gjenfødsel – sirkel av liv og død" },
+      { term: "Moksha", def: "Å slippe fri fra gjenfødsel" },
+      { term: "Diwali", def: "Lysfest der lyset vinner over mørket" },
+      { term: "Holi", def: "Fargefest som markerer vår og fellesskap" },
+      { term: "Ganges", def: "Hellig elv for mange hinduer" }
+    ],
+    quiz: [
+      { q: "Hvor bor flest hinduer?", options: ["India","Norge","Italia","Japan"], correct: 0, explain:"India har flest hinduer." },
+      { q: "Hva er målet i hinduismen?", options: ["Nirvana","Himmelen","Moksha","Puja"], correct: 2, explain:"Moksha = fri fra gjenfødsel." },
+      { q: "Hva betyr karma?", options: ["En gud","Et tempel","En prest","Handlinger får følger"], correct: 3, explain:"Karma handler om følger av handlinger." },
+      { q: "Hva kalles gjenfødsel?", options: ["Samsara","Mantra","Yoga","Darshan"], correct: 0, explain:"Samsara = gjenfødsel." },
+      { q: "Hvilken høytid er lysfesten?", options: ["Holi","Jul","Diwali","Ramadan"], correct: 2, explain:"Diwali er lysfesten." },
+      { q: "Har hinduismen én grunnlegger?", options: ["Ja","Nei"], correct: 1, explain:"Nei, den har ikke én grunnlegger." }
+    ]
+  };
+
+  // Global state
+  const state = {
+    easyMode: false,
+    score: 0,
+    total: 0,
+    a1Index: 0,
+    a1Data: [],
+    a2Matched: 0,
+    a2Map: new Map(), // id -> id
+    a2Lock: false,
+    a3Index: 0,
+    a3Answered: false,
+    a3Data: [],
+  };
+
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => document.querySelectorAll(sel);
+
+  function sliceForMode(arr){
+    return state.easyMode ? arr.slice(0,3) : arr.slice();
+  }
+
+  function setupGame(){
+    state.score = 0;
+    state.a1Data = sliceForMode(DATA.statements);
+    state.a3Data = sliceForMode(DATA.quiz);
+    state.a1Index = 0;
+    state.a3Index = 0;
+    state.a3Answered = false;
+    state.a2Matched = 0;
+    state.a2Map.clear();
+    state.a2Lock = false;
+    state.total = state.a1Data.length + sliceForMode(DATA.pairs).length + state.a3Data.length;
+    updateBar();
+  }
+
+  function showScreen(id){
+    $$('.screen').forEach(s=>s.classList.remove('active'));
+    $('#'+id).classList.add('active');
+  }
+
+  function updateBar(){
+    const percent = Math.round((state.score / state.total) * 100);
+    $('#bar').style.width = Math.max(3, percent) + '%';
+    $('#bar').setAttribute('aria-valuenow', String(percent));
+  }
+
+  // Aktivitet 1: Riktig/galt
+  function renderA1(){
+    const box = $('#a1Box');
+    const item = state.a1Data[state.a1Index];
+    if(!item){ return; }
+    box.innerHTML = `
+      <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:6px">
+        <span class="pill">Påstand ${state.a1Index+1} av ${state.a1Data.length}</span>
+        <span class="small muted">Poeng: ${state.score}/${state.total}</span>
+      </div>
+      <p style="font-size:20px; margin:6px 0 12px">${item.t}</p>
+      <div class="row">
+        <button class="btn" data-a1="true">Riktig</button>
+        <button class="btn" data-a1="false">Galt</button>
+      </div>
+      <p id="a1Feedback" class="small muted" style="min-height:20px; margin-top:10px"></p>
+    `;
+    box.querySelectorAll('[data-a1]').forEach(btn=>{
+      btn.addEventListener('click', () => {
+        const ans = btn.getAttribute('data-a1') === 'true';
+        const correct = ans === item.correct;
+        const fb = $('#a1Feedback');
+        if(correct){
+          fb.innerHTML = 'Riktig! ' + item.explain;
+          fb.style.color = '#86efac';
+          state.score += 1;
+          updateBar();
+        } else {
+          fb.innerHTML = 'Ikke helt. ' + item.explain;
+          fb.style.color = '#fca5a5';
+        }
+        // disable buttons after answer
+        box.querySelectorAll('[data-a1]').forEach(b=>b.setAttribute('disabled','true'));
+      }, {once:true});
+    });
+
+    // Prev/Next buttons
+    $('#a1Prev').disabled = state.a1Index === 0;
+    $('#a1Next').textContent = state.a1Index < state.a1Data.length - 1 ? 'Neste' : 'Gå videre';
+  }
+
+  // Aktivitet 2: Match
+  function shuffle(arr){
+    return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  }
+
+  function renderA2(){
+    const grid = $('#matchGrid');
+    grid.innerHTML = '';
+    const pairs = sliceForMode(DATA.pairs).map((p,i)=> ({...p, id:i}));
+    const left = shuffle(pairs);
+    const right = shuffle(pairs);
+
+    const leftCol = document.createElement('div');
+    const rightCol = document.createElement('div');
+
+    leftCol.className = 'grid';
+    rightCol.className = 'grid';
+
+    left.forEach(p=>{
+      const el = document.createElement('button');
+      el.className = 'tile';
+      el.innerHTML = `<strong>${p.term}</strong>`;
+      el.setAttribute('data-side','L');
+      el.setAttribute('data-id', String(p.id));
+      el.addEventListener('click', onPickMatch);
+      leftCol.appendChild(el);
+    });
+
+    right.forEach(p=>{
+      const el = document.createElement('button');
+      el.className = 'tile';
+      el.textContent = p.def;
+      el.setAttribute('data-side','R');
+      el.setAttribute('data-id', String(p.id));
+      el.addEventListener('click', onPickMatch);
+      rightCol.appendChild(el);
+    });
+
+    grid.append(leftCol, rightCol);
+    $('#a2Next').disabled = true;
+  }
+
+  let firstPick = null;
+  function onPickMatch(e){
+    const btn = e.currentTarget;
+    if(btn.getAttribute('aria-disabled') === 'true' || state.a2Lock) return;
+    btn.classList.toggle('selected');
+
+    if(!firstPick){
+      firstPick = btn;
+      return;
+    }
+
+    // second pick
+    const a = firstPick;
+    const b = btn;
+    if(a === b){ return; }
+
+    const aSide = a.getAttribute('data-side');
+    const bSide = b.getAttribute('data-side');
+    if(aSide === bSide){
+      // same column, switch selection
+      firstPick.classList.remove('selected');
+      firstPick = btn;
+      return;
+    }
+
+    state.a2Lock = true;
+    const match = a.getAttribute('data-id') === b.getAttribute('data-id');
+    if(match){
+      a.classList.remove('selected');
+      b.classList.remove('selected');
+      a.classList.add('good');
+      b.classList.add('good');
+      a.setAttribute('aria-disabled','true');
+      b.setAttribute('aria-disabled','true');
+      state.a2Matched += 1;
+      state.score += 1;
+      updateBar();
+    } else {
+      a.classList.add('bad');
+      b.classList.add('bad');
+      setTimeout(()=>{
+        a.classList.remove('selected','bad');
+        b.classList.remove('selected','bad');
+      }, 450);
+    }
+    firstPick = null;
+    state.a2Lock = false;
+
+    const needed = sliceForMode(DATA.pairs).length;
+    if(state.a2Matched >= needed){
+      $('#a2Next').disabled = false;
+    }
+  }
+
+  // Aktivitet 3: Quiz
+  function renderA3(){
+    const item = state.a3Data[state.a3Index];
+    const box = $('#a3Box');
+    if(!item){ return; }
+    const letters = ['A','B','C','D','E'];
+    box.innerHTML = `
+      <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:6px">
+        <span class="pill">Spørsmål ${state.a3Index+1} av ${state.a3Data.length}</span>
+        <span class="small muted">Poeng: ${state.score}/${state.total}</span>
+      </div>
+      <p style="font-size:20px; margin:6px 0 12px">${item.q}</p>
+      <div class="answers" id="opts"></div>
+      <p id="a3Feedback" class="small muted" style="min-height:20px; margin-top:10px"></p>
+    `;
+
+    const opts = item.options.map((txt, i)=>({ i, txt }));
+    opts.forEach(o=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = `<strong>${letters[o.i]}.</strong> ${o.txt}`;
+      b.addEventListener('click', ()=>{
+        if(state.a3Answered) return;
+        state.a3Answered = true;
+        if(o.i === item.correct){
+          b.classList.add('correct');
+          $('#a3Feedback').textContent = 'Riktig! ' + (item.explain||'');
+          $('#a3Feedback').style.color = '#86efac';
+          state.score += 1;
+          updateBar();
+        } else {
+          b.classList.add('wrong');
+          $('#a3Feedback').textContent = 'Ikke helt. ' + (item.explain||'');
+          $('#a3Feedback').style.color = '#fca5a5';
+          // mark the correct one
+          [...$('#opts').children][item.correct].classList.add('correct');
+        }
+        $('#a3Next').disabled = false;
+      }, {once:true});
+      $('#opts').appendChild(b);
+    });
+
+    $('#a3Prev').disabled = state.a3Index === 0;
+    $('#a3Next').textContent = state.a3Index < state.a3Data.length - 1 ? 'Neste' : 'Vis resultat';
+    $('#a3Next').disabled = true;
+  }
+
+  function showResult(){
+    const pct = Math.round((state.score/state.total)*100);
+    let rating = 'Øv mer';
+    let msg = 'Du er i gang! Prøv igjen og se om du kan slå deg selv.';
+    if(pct >= 80){ rating = 'Mester'; msg = 'Wow! Du kan mye allerede.'; }
+    else if(pct >= 60){ rating = 'Bra jobba'; msg = 'Nesten i mål. Litt til, så sitter det.'; }
+
+    $('#resultBox').innerHTML = `
+      <p><strong>Poeng:</strong> ${state.score} av ${state.total} (${pct}%)</p>
+      <p><strong>Vurdering:</strong> ${rating}</p>
+      <p class="muted">${msg}</p>
+      <p class="small muted">Tips: Spill igjen i «Lett»-modus eller «Standard», og bruk Ordlista ved behov.</p>
+    `;
+  }
+
+  // Fasit generator
+  function buildKey(){
+    const s = sliceForMode(DATA.statements)
+      .map((x,i)=>`<li>${i+1}. «${x.t}» → <strong>${x.correct? 'Riktig' : 'Galt'}</strong></li>`)
+      .join('');
+    const p = sliceForMode(DATA.pairs)
+      .map((x,i)=>`<li>${i+1}. <strong>${x.term}</strong> → ${x.def}</li>`)
+      .join('');
+    const q = sliceForMode(DATA.quiz)
+      .map((x,i)=>`<li>${i+1}. ${x.q} → <strong>${x.options[x.correct]}</strong></li>`)
+      .join('');
+
+    $('#keyContent').innerHTML = `
+      <h3>1) Riktig/galt</h3><ol>${s}</ol>
+      <h3>2) Match begrep</h3><ol>${p}</ol>
+      <h3>3) Mini-quiz</h3><ol>${q}</ol>
+      <p class="muted small">Merk: I «Lett»-modus vises kun de tre første oppgavene i hver del.</p>
+    `;
+  }
+
+  // Handlers og init
+  function start(){
+    setupGame();
+    showScreen('a1');
+    renderA1();
+  }
+
+  $('#startBtn').addEventListener('click', start);
+
+  $('#toggleModeBtn').addEventListener('click', ()=>{
+    state.easyMode = !state.easyMode;
+    $('#modeChip').textContent = 'Modus: ' + (state.easyMode ? 'Lett' : 'Standard');
+    $('#modeNext').textContent = state.easyMode ? 'Standard' : 'Lett';
+  });
+
+  $('#btnGlossary').addEventListener('click', ()=>{
+    $('#glossary').classList.add('show');
+  });
+  $('#btnKey').addEventListener('click', ()=>{
+    buildKey();
+    $('#key').classList.add('show');
+  });
+  $$('[data-close]').forEach(b=> b.addEventListener('click', ()=>{
+    const id = b.getAttribute('data-close');
+    $('#'+id).classList.remove('show');
+  }));
+
+  $('#btnEasy').addEventListener('click', ()=>{
+    document.querySelector('.app').classList.toggle('easy');
+    const on = document.querySelector('.app').classList.contains('easy');
+    $('#btnEasy').textContent = on ? 'Lesestøtte på' : 'Lesestøtte';
+  });
+
+  // A1 nav
+  $('#a1Prev').addEventListener('click', ()=>{
+    if(state.a1Index>0){ state.a1Index--; renderA1(); }
+  });
+  $('#a1Next').addEventListener('click', ()=>{
+    if(state.a1Index < state.a1Data.length-1){
+      state.a1Index++;
+      renderA1();
+    } else {
+      renderA2();
+      showScreen('a2');
+    }
+  });
+
+  // A2 nav
+  $('#a2Prev').addEventListener('click', ()=>{
+    showScreen('a1');
+    renderA1();
+  });
+  $('#a2Next').addEventListener('click', ()=>{
+    renderA3();
+    showScreen('a3');
+  });
+
+  // A3 nav
+  $('#a3Prev').addEventListener('click', ()=>{
+    showScreen('a2');
+  });
+  $('#a3Next').addEventListener('click', ()=>{
+    if(state.a3Index < state.a3Data.length-1){
+      state.a3Index++; state.a3Answered=false; renderA3();
+    } else {
+      showResult();
+      showScreen('result');
+    }
+  });
+
+  // Restart
+  $('#restartBtn').addEventListener('click', ()=>{
+    firstPick = null; // reset match selection
+    showScreen('home');
+  });
+
+  </script>
+</body>
+</html>
